@@ -267,7 +267,7 @@ coaching:['Tempo vor dem Pass hochhalten','Pass erst spielen, wenn der Verteidig
 sketch:{view:'halb',items:[{t:'angriff',x:27.5,y:40,l:'A1'},{t:'angriff',x:9,y:36,l:'A2'},{t:'angriff',x:46,y:36,l:'A3'},{t:'abwehr',x:21,y:20,l:'V1'},{t:'abwehr',x:34,y:19,l:'V2'},{t:'torwart',x:27.5,y:2},{t:'ball',x:29.6,y:38.2},{t:'huetchen',x:27.5,y:43.5},{t:'huetchen',x:9,y:39.5},{t:'huetchen',x:46,y:39.5}],
 paths:[{k:'dribbling',n:'1',p:[{x:27.5,y:38},{x:27,y:27}]},{k:'pass',n:'2',p:[{x:26,y:26.5},{x:11.5,y:20}]},{k:'lauf',p:[{x:9,y:34},{x:10.5,y:20}]},{k:'dribbling',p:[{x:11.5,y:18.5},{x:18.5,y:10.5}]},{k:'schuss',n:'3',p:[{x:19.5,y:9.8},{x:26,y:.6}]},{k:'lauf',p:[{x:46,y:34},{x:43,y:17},{x:31.5,y:4.5}]}]}};
 // Gemeinsame Sammlung über Firebase. Die Sammlung auf dem Gerät bleibt daneben unverändert liegen.
-const CFG=null,WQ='',WN=['drills','sessions','glossary'],geteilt=p=>WN.includes(p.split('/')[0]);
+const CFG={"apiKey": "AIzaSyDT37rItD2aYNjM_I4OIeuxjcikq_XOipk", "authDomain": "hockey-47b50.firebaseapp.com", "projectId": "hockey-47b50", "storageBucket": "hockey-47b50.firebasestorage.app", "messagingSenderId": "762959272639", "appId": "1:762959272639:web:56bf565b822e547e78440a"},WQ='cloud-9862303b2856.js',WN=['drills','sessions','glossary'],geteilt=p=>WN.includes(p.split('/')[0]);
 const wst=()=>{try{return JSON.parse(localStorage.getItem('cloud'))}catch{return null}},wset=x=>localStorage.setItem('cloud',JSON.stringify(x));
 let cl=null,wda=new Set,wfehler='',Wp=null;
 const karte=p=>cl&&geteilt(p)?cl:docs,bereit=n=>!cl||!WN.includes(n)||wda.has(n);
@@ -385,7 +385,7 @@ function backup(){const d=dlg(`<h3>Sichern und einlesen</h3><p>${cl?'Gesichert w
 window.eigen={ready,backup,lesen,aendern,pic:id=>urls.get(id)||''};
 window.claude={use:async n=>{if(n=='sample')return sample;await ready;return{db,assets,user:{canEdit:async()=>true,id:async()=>null}}[n]||null}};
 // Neue Fassung: beim Öffnen, beim Zurückkehren in die App und alle 30 Minuten nachsehen.
-const V='7acde919c1b9';let neuV='',geprueft=0;
+const V='6a8fa105bf87';let neuV='',geprueft=0;
 const hol=(u,c)=>{const a=new AbortController,t=setTimeout(()=>a.abort(),15000);return fetch(u,{cache:c,signal:a.signal}).then(async r=>{if(!r.ok)throw 0;return r.text()}).finally(()=>clearTimeout(t))};
 async function suche(){geprueft=Date.now();const v=JSON.parse(await hol('version.json?t='+geprueft,'no-store')).v;if(typeof v=='string'&&v&&v!=V){neuV=v;leiste()}return v!=V}
 function leiste(){if(document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');d.innerHTML='<span>Neue Fassung verfügbar</span><button data-a="go">Aktualisieren</button><button data-a="x">Später</button>';document.body.prepend(d);const t=d.querySelector('span'),g=d.querySelector('[data-a=go]');
