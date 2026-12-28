@@ -385,7 +385,7 @@ function backup(){const d=dlg(`<h3>Sichern und einlesen</h3><p>${cl?'Gesichert w
 window.eigen={ready,backup,lesen,aendern,pic:id=>urls.get(id)||''};
 window.claude={use:async n=>{if(n=='sample')return sample;await ready;return{db,assets,user:{canEdit:async()=>true,id:async()=>null}}[n]||null}};
 // Neue Fassung: beim Öffnen, beim Zurückkehren in die App und alle 30 Minuten nachsehen.
-const V='6a8fa105bf87';let neuV='',geprueft=0;
+const V='4cf4cd9e1d75';let neuV='',geprueft=0;
 const hol=(u,c)=>{const a=new AbortController,t=setTimeout(()=>a.abort(),15000);return fetch(u,{cache:c,signal:a.signal}).then(async r=>{if(!r.ok)throw 0;return r.text()}).finally(()=>clearTimeout(t))};
 async function suche(){geprueft=Date.now();const v=JSON.parse(await hol('version.json?t='+geprueft,'no-store')).v;if(typeof v=='string'&&v&&v!=V){neuV=v;leiste()}return v!=V}
 function leiste(){if(document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');d.innerHTML='<span>Neue Fassung verfügbar</span><button data-a="go">Aktualisieren</button><button data-a="x">Später</button>';document.body.prepend(d);const t=d.querySelector('span'),g=d.querySelector('[data-a=go]');
@@ -459,7 +459,7 @@ function itemSvg(i,n,u,on){
  if(t=='zone')s=`<rect x="${x}" y="${y}" width="${i.w}" height="${i.h}" fill="var(--w)" fill-opacity=".12" stroke="var(--w)" stroke-width="${u*.12}" stroke-dasharray="${u*.3} ${u*.3}"/>${i.l?`<text x="${x+u*.3}" y="${y+u*1.1}" font-size="${u*.95}" fill="var(--w)" font-weight="700">${esc(i.l)}</text>`:''}`;
  else if(t=='angriff')s=`<circle cx="${x}" cy="${y}" r="${u}" fill="#a81729" stroke="#fff" stroke-width="${u*.16}"/>`+T(i.l,'#fff');
  else if(t=='abwehr')s=`<circle cx="${x}" cy="${y}" r="${u}" fill="#fff" stroke="#1f2124" stroke-width="${u*.16}"/>`+T(i.l,'#1f2124');
- else if(t=='torwart')s=`<circle cx="${x}" cy="${y}" r="${u}" fill="#1f2124" stroke="#fff" stroke-width="${u*.14}"/>`+T(i.l||'TW','#fff',.85);
+ else if(t=='torwart')s=`<circle cx="${x}" cy="${y}" r="${u}" fill="#0c7a50" stroke="#fff" stroke-width="${u*.14}"/>`+T(i.l||'TW','#fff',.85);
  else if(t=='trainer')s=`<rect x="${x-u*.9}" y="${y-u*.9}" width="${u*1.8}" height="${u*1.8}" fill="#1f2124" stroke="#fff" stroke-width="${u*.14}"/>`+T(i.l||'T','#fff');
  else if(t=='huetchen')s=`<polygon points="${x},${y-u*.75} ${x+u*.65},${y+u*.5} ${x-u*.65},${y+u*.5}" fill="#f08020" stroke="#fff" stroke-width="${u*.1}"/>`;
  else if(t=='ball')s=`<circle cx="${x}" cy="${y}" r="${u*.42}" fill="#ffd83d" stroke="#1f2124" stroke-width="${u*.14}"/>`;
