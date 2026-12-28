@@ -315,7 +315,7 @@ function backup(){const d=dlg(`<h3>Sichern und einlesen</h3><p>Deine Sammlung li
 window.eigen={ready,backup,lesen,aendern,pic:id=>urls.get(id)||''};
 window.claude={use:async n=>{if(n=='sample')return sample;await ready;return{db,assets,user:{canEdit:async()=>true,id:async()=>null}}[n]||null}};
 // Neue Fassung: beim Öffnen, beim Zurückkehren in die App und alle 30 Minuten nachsehen.
-const V='2437aeef9c1a';let neuV='',geprueft=0;
+const V='8902731ac6ae';let neuV='',geprueft=0;
 const hol=(u,c)=>{const a=new AbortController,t=setTimeout(()=>a.abort(),15000);return fetch(u,{cache:c,signal:a.signal}).then(async r=>{if(!r.ok)throw 0;return r.text()}).finally(()=>clearTimeout(t))};
 async function suche(){geprueft=Date.now();const v=JSON.parse(await hol('version.json?t='+geprueft,'no-store')).v;if(typeof v=='string'&&v&&v!=V){neuV=v;leiste()}return v!=V}
 function leiste(){if(document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');d.innerHTML='<span>Neue Fassung verfügbar</span><button data-a="go">Aktualisieren</button><button data-a="x">Später</button>';document.body.prepend(d);const t=d.querySelector('span'),g=d.querySelector('[data-a=go]');
@@ -341,7 +341,7 @@ let recs=null,dbErr='',db,assets,sample,user,dict,names={},tool='move',edOn=fals
 
 /* ---------- Daten säubern ---------- */
 // Diese Übungen gelten als Anfängerübungen, solange an der Übung selbst nichts anderes gespeichert ist
-const START=new Set(['my6ngui0gpilw','my6nka0jtjnfm',...'01 02 03 04 05 06 07 08 09 10 11 12 13 15 16 17 26 27 33'.split(' ').map(n=>'schulhockey-'+n)]);
+const START=new Set(['my6ngui0gpilw',...'01 02 04 05 07 09 10 11 12 15 16 17 26 27'.split(' ').map(n=>'schulhockey-'+n)]);
 const num=(v,d=0)=>Number.isFinite(+v)&&v!==null&&v!==''?+v:d,str=(v,n=4000)=>v==null||typeof v=='object'?'':String(v).slice(0,n);
 const arr=v=>(Array.isArray(v)?v:typeof v=='string'?v.split('\n'):[]).map(x=>str(x,1500).trim()).filter(Boolean);
 function norm(d){d=d&&typeof d=='object'?d:{};
