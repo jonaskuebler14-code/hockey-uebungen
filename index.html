@@ -314,7 +314,7 @@ function backup(){const d=dlg(`<h3>Sichern und einlesen</h3><p>Deine Sammlung li
 window.eigen={ready,backup,lesen,aendern,pic:id=>urls.get(id)||''};
 window.claude={use:async n=>{if(n=='sample')return sample;await ready;return{db,assets,user:{canEdit:async()=>true,id:async()=>null}}[n]||null}};
 // Neue Fassung: beim Öffnen, beim Zurückkehren in die App und alle 30 Minuten nachsehen.
-const V='9a637dcc2328';let neuV='',geprueft=0;
+const V='a11d5d39fc7e';let neuV='',geprueft=0;
 const hol=(u,c)=>{const a=new AbortController,t=setTimeout(()=>a.abort(),15000);return fetch(u,{cache:c,signal:a.signal}).then(async r=>{if(!r.ok)throw 0;return r.text()}).finally(()=>clearTimeout(t))};
 async function suche(){geprueft=Date.now();const v=JSON.parse(await hol('version.json?t='+geprueft,'no-store')).v;if(typeof v=='string'&&v&&v!=V){neuV=v;leiste()}return v!=V}
 function leiste(){if(document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');d.innerHTML='<span>Neue Fassung verfügbar</span><button data-a="go">Aktualisieren</button><button data-a="x">Später</button>';document.body.prepend(d);const t=d.querySelector('span'),g=d.querySelector('[data-a=go]');
@@ -467,7 +467,7 @@ const facts=d=>{const f=[['Dauer',d.minutes&&mins(d)],['Spieler',d.players],['Fe
 function detail(d,photos=[]){const li=(k,t='ul')=>d[k].length?`<section class="s ${k}"><h3>${LISTS[k]}</h3><${t} ${t=='ol'?'class="steps"':''}>${d[k].map(x=>`<li>${esc(x)}</li>`).join('')}</${t}></section>`:'';
  return `<div class="cols"><div><div class="pic big ${surf(d)}">${svg(d)}</div>${player(d)}${legend(d)}</div><div>${d.goal?`<p style="font-size:18px;margin-bottom:16px">${esc(d.goal)}</p>`:''}${li('steps','ol')}</div></div>
  <div class="blocks">${li('coaching')+li('mistakes')+li('easier')+li('harder')}${d.ageNote?`<section class="s"><h3>Nach Altersklasse</h3><p>${esc(d.ageNote)}</p></section>`:''}</div>
- ${photos.length?`<section class="s"><h3>Original</h3>${origs(photos)}</section>`:''}${/^https?:\/\//i.test(d.source)?`<p><a style="color:var(--link);overflow-wrap:anywhere" href="${esc(d.source)}" target="_blank" rel="noopener">${esc(d.source)}</a></p>`:d.source?`<p class="mut">Quelle: ${esc(d.source)}</p>`:''}`}
+ ${photos.length?`<section class="s"><h3>Original</h3>${origs(photos)}</section>`:''}${/^https?:\/\//i.test(d.source)?`<p><a style="color:var(--link);overflow-wrap:anywhere" href="${esc(d.source)}" target="_blank" rel="noopener">${esc(d.source)}</a></p>`:d.source?`<p class="mut" style="overflow-wrap:anywhere">Quelle: ${esc(d.source)}</p>`:''}`}
 let sess=null,lastList='start';
 const slug=c=>c.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/\W+/g,'-'),PN={feld:'Feld',halle:'Halle'},one=(n,a,b)=>n+' '+(n==1?a:b);
 function place(h){let m;if(m=h.match(/^(feld|halle)(?:-(.+))?$/))return{k:'uebung',p:m[1],c:m[2]};if(m=h.match(/^(einheiten|taktik)(?:-(feld|halle))?$/))return{k:m[1]=='taktik'?'taktik':'plan',p:m[2]||'feld'};return{k:'home'}}
