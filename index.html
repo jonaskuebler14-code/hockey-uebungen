@@ -93,7 +93,7 @@ dialog{border:0;border-radius:8px;background:var(--bg);color:var(--ink);padding:
 .mo{display:inline-flex}.acts:not(.all) .x{display:none}.sticky{margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}.sticky .pri{flex:1 1 200px;min-height:50px;font-size:17px}
 .ways .btn{min-height:78px;padding:8px}.steps li,.blocks li{font-size:17px}.strip button{min-width:68px}.orig img{height:120px}.selbox{margin-top:6px}.selbox .mut{font-size:14px}.ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.ages label{padding:10px 8px}.ages label:last-child{grid-column:span 2}.brand{gap:10px}.brand p{font-size:14px}#logo{width:52px;height:52px;padding:4px}header .w{flex-wrap:nowrap;padding-block:12px}header .btn{flex:none}}
 @media(max-width:440px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}.filters select{padding-inline:5px;font-size:16px}}
-.eig ol.wegs{padding-left:22px;display:grid;gap:16px}.eig ol p,.eig>p{margin-bottom:8px}.eig{max-width:min(520px,92vw)}
+#upd{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:#1d1f23;color:#fff}#upd span{flex:1 1 150px;font-weight:600}#upd button{min-height:44px;background:#fff;color:#8c1220;border-color:#fff}#upd [data-a=x]{background:none;color:#fff;border-color:#ffffff66}.eig ol.wegs{padding-left:22px;display:grid;gap:16px}.eig ol p,.eig>p{margin-bottom:8px}.eig{max-width:min(520px,92vw)}
 </style></head><body>
 <header><div class="w"><div class="brand"><span id="logo" hidden><img alt="Vereinslogo"></span><div><p>Feld und Halle</p><h1><a href="#start">Übungssammlung</a></h1></div></div><a class="btn pri" href="#neu" aria-label="Übung ablegen">Übung ablegen</a></div></header>
 <main class="w">
@@ -131,7 +131,7 @@ dialog{border:0;border-radius:8px;background:var(--bg);color:var(--ink);padding:
 <div id="v-show" hidden></div><div id="v-sess" hidden></div><div id="v-plan" hidden></div><div id="v-dict" hidden></div><div id="v-draft" hidden></div>
 <a id="fab" class="btn pri" href="#neu" hidden>Übung ablegen</a>
 </main>
-<footer><div class="w"><span>Hockey · Feld und Halle</span><a href="#woerterbuch" style="color:#fff;min-height:44px;display:inline-flex;align-items:center">Trainer-Wörterbuch</a><button id="tbtn">Sichern und einlesen</button><button id="lbtn" hidden>Logo einfügen</button><input class="vh" type="file" id="f-logo" accept="image/*" tabindex="-1" aria-hidden="true"></div></footer>
+<footer><div class="w"><span>Hockey · Feld und Halle</span><a href="#woerterbuch" style="color:#fff;min-height:44px;display:inline-flex;align-items:center">Trainer-Wörterbuch</a><button id="tbtn">Sichern und einlesen</button><button id="ubtn">Nach Update suchen</button><button id="lbtn" hidden>Logo einfügen</button><input class="vh" type="file" id="f-logo" accept="image/*" tabindex="-1" aria-hidden="true"></div></footer>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 <script>
 // Versteht diktierte Übungen direkt auf dem Gerät: Wörter glätten, Teilsätze bilden, Orte und Aktionen zuordnen.
@@ -256,6 +256,16 @@ function backup(){const d=dlg(`<h3>Sichern und einlesen</h3><p>Deine Sammlung li
  q('file').onchange=async e=>{const x=e.target.files[0];e.target.value='';if(x)take(await x.text())};q('ok').onclick=()=>take(q('in').value);q('no').onclick=()=>d.close()}
 window.eigen={ready,backup,lesen,aendern,pic:id=>urls.get(id)||''};
 window.claude={use:async n=>{if(n=='sample')return sample;await ready;return{db,assets,user:{canEdit:async()=>true,id:async()=>null}}[n]||null}};
+// Neue Fassung: beim Öffnen, beim Zurückkehren in die App und alle 30 Minuten nachsehen.
+const V='0cf708e35998';let neuV='',geprueft=0;
+const hol=(u,c)=>{const a=new AbortController,t=setTimeout(()=>a.abort(),15000);return fetch(u,{cache:c,signal:a.signal}).then(async r=>{if(!r.ok)throw 0;return r.text()}).finally(()=>clearTimeout(t))};
+async function suche(){geprueft=Date.now();const v=JSON.parse(await hol('version.json?t='+geprueft,'no-store')).v;if(typeof v=='string'&&v&&v!=V){neuV=v;leiste()}return v!=V}
+function leiste(){if(document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');d.innerHTML='<span>Neue Fassung verfügbar</span><button data-a="go">Aktualisieren</button><button data-a="x">Später</button>';document.body.prepend(d);const t=d.querySelector('span'),g=d.querySelector('[data-a=go]');
+ d.querySelector('[data-a=x]').onclick=()=>d.remove();
+ g.onclick=async()=>{g.disabled=true;t.textContent='Wird aktualisiert …';try{const h=await hol('./?v='+encodeURIComponent(neuV),'reload');if(!h.includes(`const V='${neuV}'`)){t.textContent='Die neue Fassung wird noch bereitgestellt. Versuche es in ein paar Minuten noch einmal.';g.disabled=false;return}
+  await window.eigen.sichern?.();if('caches'in window){const c=await caches.open('uebungen-1');await c.put('./',new Response(h,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}location.reload()}catch{t.textContent='Das hat nicht geklappt. Hast du gerade Empfang?';g.disabled=false}}}
+if(location.protocol!='file:'){const p=()=>{if(document.visibilityState=='visible'&&Date.now()-geprueft>6e4)suche().catch(()=>{})};document.addEventListener('visibilitychange',p);addEventListener('online',p);setInterval(p,18e5);addEventListener('load',p);
+ addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('ubtn');if(b)b.onclick=async()=>{const o='Nach Update suchen';b.disabled=true;b.textContent='Wird gesucht …';let m;try{m=await suche()?'Neue Fassung gefunden':'Du hast die neueste Fassung'}catch{m='Kein Empfang'}b.textContent=m;setTimeout(()=>{b.textContent=o;b.disabled=false},3000)}})}
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 <script>
@@ -694,6 +704,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='
 const empty=()=>!S.plan&&!S.drafts.length&&!S.media.length&&!$('n-text').value;
 function resume(t){if(!empty()&&['','#start'].includes(location.hash)&&Date.now()-t<36e5){location.hash=S.drafts.length?'entwurf':S.media.length||$('n-text').value?'neu':'einheit';toast(S.drafts.length?'Dein Entwurf ist wieder da':'Deine Eingaben sind wieder da')}}
 async function fromRemote(){uid=await user?.id?.().catch(()=>null);if(!uid)return;try{const x=(await db.doc('data/users/'+uid+'/entwurf').get()).data();if((x?.drafts?.length||x?.plan)&&empty()&&num(x.at)>at){at=num(x.at);S.drafts=(x.drafts||[]).map(norm);S.plan=x.plan?normS(x.plan):null;S.di=0;rLast=JSON.stringify([S.drafts,S.plan]);if(x.pics&&S.drafts.length)S.drafts[0].unclear.push('Der Entwurf wurde wiederhergestellt, die Originalbilder nicht. Sie werden beim Speichern fehlen.');resume(at);route()}}catch{}if(S.drafts.length||S.plan)saveRemote()}
+if(window.eigen)eigen.sichern=()=>{at=Date.now();return saveLocal()};
 let kT;function keep(){at=Date.now();clearTimeout(lT);lT=setTimeout(saveLocal,300);clearTimeout(rT);rT=setTimeout(saveRemote,2000);clearTimeout(kT);kT=setTimeout(()=>{try{window.claude?.hot?.snapshot(()=>state())}catch{}},150)}
 const state=()=>JSON.parse(JSON.stringify({drafts:S.drafts,media:S.media,fix:S.fix,plan:S.plan,batch:S.batch,keep:S.keep,kind:$('n-kind').value,text:$('n-text').value,link:$('n-link').value,pitch:$('n-pitch').value}));
 for(const i of['n-text','n-link','n-pitch','n-kind'])$(i).addEventListener('input',keep);
