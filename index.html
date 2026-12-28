@@ -35,7 +35,7 @@ footer{background:var(--coal);color:#e4e5e5;border-top:6px solid var(--red)}foot
 .pb{background:var(--soft);border-radius:8px;padding:12px 14px;margin-bottom:10px;display:grid;gap:10px}.pb .g{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px}.pb .row button{min-width:48px;padding:6px 12px}
 .pick{display:grid;max-height:52vh;overflow:auto;margin:12px 0}.pick button{justify-content:space-between;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:56px;width:100%}.pick small{display:block;font-weight:400;color:var(--mut);font-size:14px}
 .steps{list-style:none;padding:0;counter-reset:s}.steps li{counter-increment:s;position:relative;padding-left:46px;min-height:38px;margin-bottom:14px}.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font:700 20px/32px "Barlow Condensed",sans-serif;text-align:center}
-.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px;margin:28px 0}.blocks section.s{margin:0;padding:18px 20px;border-radius:8px;background:var(--soft)}.blocks .coaching{background:var(--red);color:#fff}.blocks .mistakes{background:var(--mid)}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px;margin:28px 0}.blocks section.s{margin:0;padding:18px 20px;border-radius:8px;background:var(--soft)}.blocks section.s.coaching{background:var(--red);color:#fff}.blocks section.s.mistakes{background:var(--mid)}
 .strip{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 8px;margin:0 -3px}.strip button{flex:none;flex-direction:column;gap:3px;padding:6px 8px;min-width:74px;font-size:14px;line-height:1.15}.strip [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.strip svg{width:42px;height:28px;border-radius:4px}
 header .w{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:20px}
 header h1 a{color:inherit;text-decoration:none}
@@ -307,7 +307,7 @@ function backup(){const d=dlg(`<h3>Sichern und einlesen</h3><p>Deine Sammlung li
 window.eigen={ready,backup,lesen,aendern,pic:id=>urls.get(id)||''};
 window.claude={use:async n=>{if(n=='sample')return sample;await ready;return{db,assets,user:{canEdit:async()=>true,id:async()=>null}}[n]||null}};
 // Neue Fassung: beim Öffnen, beim Zurückkehren in die App und alle 30 Minuten nachsehen.
-const V='228e9d664921';let neuV='',geprueft=0;
+const V='9a0894918c4f';let neuV='',geprueft=0;
 const hol=(u,c)=>{const a=new AbortController,t=setTimeout(()=>a.abort(),15000);return fetch(u,{cache:c,signal:a.signal}).then(async r=>{if(!r.ok)throw 0;return r.text()}).finally(()=>clearTimeout(t))};
 async function suche(){geprueft=Date.now();const v=JSON.parse(await hol('version.json?t='+geprueft,'no-store')).v;if(typeof v=='string'&&v&&v!=V){neuV=v;leiste()}return v!=V}
 function leiste(){if(document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');d.innerHTML='<span>Neue Fassung verfügbar</span><button data-a="go">Aktualisieren</button><button data-a="x">Später</button>';document.body.prepend(d);const t=d.querySelector('span'),g=d.querySelector('[data-a=go]');
