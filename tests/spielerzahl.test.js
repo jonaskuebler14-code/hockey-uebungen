@@ -13,6 +13,8 @@ const drills={gut:U('Passt','4 bis 12',{minutes:'12 bis 15'}),teils:U('Mit Torwa
  await go('halle');await p.click('[data-filter]');await p.fill('#z-n','8');await p.click('#f-ok');await p.waitForTimeout(200);let t=await text(),h=await p.evaluate(()=>location.hash);
  ok('Liste ist nach Passung sortiert',()=>{assert.equal(h,'#halle-alle');const i=['Passt gut (1)','Geht mit Wechseln oder Anpassen (1)','Ohne Spielerzahl (1)','Braucht mehr Spieler (1)'].map(x=>t.indexOf(x));assert(i.every((x,k)=>x>=0&&(!k||x>i[k-1])),t)});
  await p.reload();await bereit();await p.waitForFunction(()=>document.querySelector('#list .card'));const l=await p.locator('#zahl').innerText();ok('Zahl bleibt nach dem Neustart und ist sichtbar',()=>assert(l.includes('8 Feldspieler')));
+ const setz=async n=>{await p.click('[data-zahl=auf]');await p.fill('#z-n',n);await p.click('#f-ok');await p.waitForTimeout(150);return text()},E=await setz('13'),Z=await setz('12'),V=await setz('21');await setz('8');
+ ok('ein Spieler zu wenig oder zu viel wirft nichts raus',()=>{assert(!E.includes('Braucht mehr Spieler')&&E.includes('Viele'),E);assert(Z.includes('Braucht mehr Spieler (1)'),Z);assert(!V.includes('Braucht mehr Spieler')&&V.includes('Viele'),V)});
  await go('start');await p.fill('#q','passt');await p.waitForTimeout(150);t=await text();ok('gilt auch bei der Suche',()=>assert(t.includes('Passt gut (1)')&&t.includes('Ohne Spielerzahl (1)')));
  await p.fill('#q','');await p.click('[data-zahl=weg]');await go('halle-alle');t=await text();ok('Entfernen zeigt wieder alles',()=>{assert(!t.includes('Passt gut'));assert(t.includes('Viele'))});
  await go('u-gut');const f=await p.locator('.facts:visible').innerText();ok('Dauer mit Minuten',()=>assert(f.includes('12 bis 15 Minuten')));
