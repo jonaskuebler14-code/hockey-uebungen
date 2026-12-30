@@ -8,8 +8,8 @@ const drills={gut:U('Passt','4 bis 12',{minutes:'12 bis 15'}),teils:U('Mit Torwa
  await p.setInputFiles('dialog.eig[open] [data-a=file]',{name:'x.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'uebungssammlung',v:1,pics:{},drills,sessions:{},systems:{},lessons:{},glossary:{},settings:{},favoriten:{}}))});
  await p.waitForFunction(()=>(localStorage.getItem('spiegel')||'').includes('drills/ath'));await p.evaluate(()=>document.querySelectorAll('dialog.eig[open]').forEach(d=>d.close()));
  await go('halle');const kachel=async n=>p.locator('.cat',{hasText:n}).evaluate(e=>[e.getAttribute('href'),e.querySelector('b').textContent]);
- const T=await kachel('Torwart'),A=await kachel('Athletik');ok('leere Kacheln führen zum richtigen Ordner',()=>{assert.deepEqual(T,['#ordner-torwart-halle','1']);assert.deepEqual(A,['#ordner-athletik-halle','1'])});
- await p.locator('.cat',{hasText:'Torwart'}).click();await p.waitForTimeout(150);const z=await p.locator('.back:visible').getAttribute('href');ok('zurück geht es zur Halle',()=>assert.equal(z,'#halle'));
+ const namen=[];for(const h of['halle','feld','beide']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(150);namen.push(...await p.locator('#list .cat strong').allInnerTexts())}await p.evaluate(()=>location.hash='halle');await p.waitForTimeout(150);
+ ok('Torwart und Athletik haben bei Feld und Halle keine Kachel',()=>assert(!namen.some(t=>/Torwart|Athletik/.test(t))));
  await go('halle');await p.click('[data-filter]');await p.fill('#z-n','8');await p.click('#f-ok');await p.waitForTimeout(200);let t=await text(),h=await p.evaluate(()=>location.hash);
  ok('Liste ist nach Passung sortiert',()=>{assert.equal(h,'#halle-alle');const i=['Passt gut (1)','Geht mit Wechseln oder Anpassen (1)','Ohne Spielerzahl (1)','Braucht mehr Spieler (3)'].map(x=>t.indexOf(x));assert(i.every((x,k)=>x>=0&&(!k||x>i[k-1])),t)});
  await p.reload();await bereit();await p.waitForFunction(()=>document.querySelector('#list .card'));const l=await p.locator('#zahl').innerText();ok('Zahl bleibt nach dem Neustart und ist sichtbar',()=>assert(l.includes('8 Feldspieler')));
