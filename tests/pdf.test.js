@@ -1,0 +1,12 @@
+// Prüft: Eine Einheit wird am Handy zu einer PDF, 5 Übungen auf einer Seite, 10 auf höchstens zwei
+const {chromium,devices}=require('playwright'),fs=require('fs'),os=require('os'),path=require('path');(async()=>{const b=await chromium.launch(),c=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block',acceptDownloads:true}),p=await c.newPage();p.setDefaultTimeout(9000);let f=0;const ok=(n,x)=>{console.log(x?'ok':'FEHLER',n);if(!x)f++};p.on('pageerror',e=>ok('Seitenfehler '+e.message,false));
+const z='2026-12-30T10:00:00.000Z',drills={},E=n=>({title:'Test '+n,pitch:'halle',ages:['U12'],goal:'Ziel',notes:'',created:z,updated:z,blocks:Array.from({length:n},(_,i)=>({drill:'t'+i,title:'Übung '+i,minutes:'10',note:'Kurzer Hinweis'}))});
+for(let i=0;i<10;i++)drills['t'+i]={kind:'uebung',title:'Übung '+i,pitch:'halle',cat:'Passspiel',ages:['U12'],players:'4',steps:['A1 passt auf A2.','A2 nimmt an und schießt.','Danach wechseln.'],coaching:['Tief stehen'],material:'Bälle',created:z,updated:z,sketch:{view:'halb',items:[{t:'angriff',x:5,y:15,l:'A1'}],paths:[{k:'pass',n:'1',p:[{x:5,y:15},{x:10,y:5}]}]}};
+const F=path.join(os.tmpdir(),'pdf-test.json');fs.writeFileSync(F,JSON.stringify({"app":"uebungssammlung","v":1,drills,sessions:{s5:E(5),s10:E(10)}}));
+await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForFunction(()=>window.eigen?.hilf?.esc&&document.querySelector('#list')?.innerHTML);
+await p.evaluate(()=>eigen.backup());await p.setInputFiles('dialog.eig[open] [data-a=file]',F);await p.waitForTimeout(1500);await p.evaluate(()=>document.querySelectorAll('dialog.eig[open]').forEach(d=>d.close()));
+for(const [id,max] of [['s5',1],['s10',2]]){await p.evaluate(h=>location.hash=h,'e-'+id);await p.click('#e-p');await p.waitForSelector('#pd-l:visible');const n=parseInt(await p.innerText('#pd-s'));ok(`${id}: ${n} Seite(n), erlaubt ${max}`,n<=max);
+ ok('Vorschau passt aufs Handy',await p.evaluate(()=>document.querySelector('#dlg').scrollWidth<=document.querySelector('#dlg').clientWidth&&document.documentElement.scrollWidth<=innerWidth));
+ const [d]=await Promise.all([p.waitForEvent('download'),p.click('#pd-l')]),t=fs.readFileSync(await d.path(),'latin1');ok('Echte PDF mit passender Seitenzahl',t.startsWith('%PDF-1.4')&&(t.match(/\/Type\/Page\//g)||[]).length==n);
+ if(process.env.BILD)await p.screenshot({path:process.env.BILD});await p.click('#dn')}
+await b.close();process.exit(f?1:0)})().catch(e=>{console.log('FEHLER',e.message);process.exit(1)});
