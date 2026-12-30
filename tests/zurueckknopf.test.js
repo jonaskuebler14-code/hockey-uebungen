@@ -1,0 +1,5 @@
+// Prüft: Der Zurückknopf bleibt rot, auch wenn das Handy nach dem Antippen den Zustand „darüber“ behält
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();let f=0;const ok=(n,x)=>{console.log(x?'ok':'FEHLER',n);if(!x)f++};
+for(const [name,opt] of [['Handy',devices['iPhone 13']],['PC',{viewport:{width:1200,height:800}}]])for(const colorScheme of['light','dark']){const c=await b.newContext({...opt,colorScheme,serviceWorkers:'block'}),p=await c.newPage();await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForFunction(()=>document.querySelector('#list')?.innerHTML);
+ for(const h of['planer','sammelmappe','feld','systeme-halle']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(150);const k=p.locator('.back:visible').first(),rot=async()=>{const[r,g,b]=(await k.evaluate(e=>getComputedStyle(e).backgroundColor)).match(/\d+/g).map(Number);return r>130&&g<40&&b<50};const vor=await rot();await k.hover();ok(`${name} ${colorScheme} ${h}`,vor&&await rot())}await c.close()}
+await b.close();process.exit(f?1:0)})().catch(e=>{console.log('FEHLER',e.message);process.exit(1)});
