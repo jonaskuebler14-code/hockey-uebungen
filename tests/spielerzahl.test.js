@@ -1,0 +1,19 @@
+// Prüft den Filter nach Spielerzahl und die Kacheln für Athletik und Torwart. Alle Daten sind erfunden. Start: node tests/spielerzahl.test.js
+const {chromium,devices}=require('playwright'),path=require('path'),assert=require('assert');
+const U=(title,players,x={})=>({kind:'uebung',title,players,pitch:'halle',cat:'Passspiel',ages:['U12'],steps:['A1 passt auf A2.'],unclear:[],suggested:[],photos:[],sketch:{view:'frei',items:[],paths:[]},created:'2026-01-01T00:00:00.000Z',updated:'2026-01-02T00:00:00.000Z',...x});
+const drills={gut:U('Passt','4 bis 12',{minutes:'12 bis 15'}),teils:U('Mit Torwart','4 bis 12, dazu 1 Torwart'),offen:U('Ohne Angabe',''),mehr:U('Viele','14 bis 20'),tw:U('Torwart','2',{folder:'Torwart',cat:'Reaktion'}),ath:U('Kraft','',{folder:'Athletik',cat:'Kraft'})};
+(async()=>{const b=await chromium.launch(),c=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block'}),p=await c.newPage(),fehler=[];p.setDefaultTimeout(6000);p.on('pageerror',e=>fehler.push(e.message));let zahl=0;const ok=(n,f)=>{f();zahl++;console.log('ok',n)};
+ const bereit=()=>p.waitForFunction(()=>window.eigen?.hilf?.esc&&document.querySelector('#list')?.innerHTML),go=async h=>{await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(150)},text=()=>p.locator('#list').innerText();
+ await p.goto('file://'+path.join(__dirname,'..','index.html'));await bereit();await p.evaluate(()=>eigen.backup());
+ await p.setInputFiles('dialog.eig[open] [data-a=file]',{name:'x.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'uebungssammlung',v:1,pics:{},drills,sessions:{},systems:{},lessons:{},glossary:{},settings:{},favoriten:{}}))});
+ await p.waitForFunction(()=>(localStorage.getItem('spiegel')||'').includes('drills/ath'));await p.evaluate(()=>document.querySelectorAll('dialog.eig[open]').forEach(d=>d.close()));
+ await go('halle');const kachel=async n=>p.locator('.cat',{hasText:n}).evaluate(e=>[e.getAttribute('href'),e.querySelector('b').textContent]);
+ const T=await kachel('Torwart'),A=await kachel('Athletik');ok('leere Kacheln führen zum richtigen Ordner',()=>{assert.deepEqual(T,['#ordner-torwart-halle','1']);assert.deepEqual(A,['#ordner-athletik-halle','1'])});
+ await p.locator('.cat',{hasText:'Torwart'}).click();await p.waitForTimeout(150);const z=await p.locator('.back:visible').getAttribute('href');ok('zurück geht es zur Halle',()=>assert.equal(z,'#halle'));
+ await go('halle');await p.click('[data-filter]');await p.fill('#z-n','8');await p.click('#f-ok');await p.waitForTimeout(200);let t=await text(),h=await p.evaluate(()=>location.hash);
+ ok('Liste ist nach Passung sortiert',()=>{assert.equal(h,'#halle-alle');const i=['Passt gut (1)','Geht mit Wechseln oder Anpassen (1)','Ohne Spielerzahl (1)','Braucht mehr Spieler (1)'].map(x=>t.indexOf(x));assert(i.every((x,k)=>x>=0&&(!k||x>i[k-1])),t)});
+ await p.reload();await bereit();await p.waitForFunction(()=>document.querySelector('#list .card'));const l=await p.locator('#zahl').innerText();ok('Zahl bleibt nach dem Neustart und ist sichtbar',()=>assert(l.includes('8 Feldspieler')));
+ await go('start');await p.fill('#q','passt');await p.waitForTimeout(150);t=await text();ok('gilt auch bei der Suche',()=>assert(t.includes('Passt gut (1)')&&t.includes('Ohne Spielerzahl (1)')));
+ await p.fill('#q','');await p.click('[data-zahl=weg]');await go('halle-alle');t=await text();ok('Entfernen zeigt wieder alles',()=>{assert(!t.includes('Passt gut'));assert(t.includes('Viele'))});
+ await go('u-gut');const f=await p.locator('.facts:visible').innerText();ok('Dauer mit Minuten',()=>assert(f.includes('12 bis 15 Minuten')));
+ ok('keine Fehler auf der Seite',()=>assert.deepEqual(fehler,[]));console.log(zahl+' Prüfungen bestanden');await b.close()})().catch(e=>{console.log('FEHLER',e.message);process.exit(1)});
