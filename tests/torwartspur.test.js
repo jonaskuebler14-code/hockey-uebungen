@@ -13,5 +13,9 @@ const drills={pass:U('Passen ohne Tor','4 bis 12'),schuss:U('Schuss mit Torwart'
  await p.reload();await bereit();await p.waitForSelector('.tws');t=await tw();ok('Wahl bleibt nach dem Neustart',()=>assert(t[0].includes('Solo draußen')));
  await p.locator('[data-tw="0,aus"]').click();t=await tw();ok('Weglassen',()=>assert(!t[0].includes('Solo')&&t[0].includes('Vorschlag zeigen')));await p.locator('[data-tw="0,an"]').click();
  await p.check('[name=ht-b][value=spieler]');t=await tw();ok('mit Spielern',()=>assert(t[0].includes('Kicken zu zweit')&&t[0].includes('mit 1 Spieler'),t[0]));
+ const pdf=async()=>{await p.evaluate(()=>{window._t=[];const P=CanvasRenderingContext2D.prototype,o=P._o||(P._o=P.fillText);P.fillText=function(s,...a){window._t.push(String(s));return o.call(this,s,...a)}});await p.click('#e-p');await p.waitForSelector('#pd-l:visible');const r=(await p.evaluate(()=>window._t)).join(' ');await p.click('#dn');return r};
+ let f=await pdf();ok('PDF hat unten einen Kasten für den Torwart',()=>assert(f.includes('Für den Torwart Während Übung 1, 0 bis 10 min Kicken zu zweit mit 1 Spieler')&&f.endsWith('Macht mit bei Übung 2.'),f));
+ await p.locator('[data-tw="0,aus"]').click();f=await pdf();ok('PDF ohne weggelassenen Vorschlag',()=>assert(f.includes('Hat frei bei Übung 1.')&&!f.includes('Kicken'),f));await p.locator('[data-tw="0,an"]').click();
+ await p.fill('#ht-t','0');f=await pdf();ok('PDF ohne Torhüter wie bisher',()=>assert(!/Für den Torwart|Macht mit/.test(f),f));await p.fill('#ht-t','1');
  await p.click('#e-e');await p.waitForSelector('.pb');t=await p.locator('.pb .tws').allInnerTexts();ok('auch beim Bearbeiten sichtbar',()=>assert(t.length==2&&t[0].includes('Kicken zu zweit')));
  ok('keine Fehler auf der Seite',()=>assert.deepEqual(fehler,[]));console.log(zahl+' Prüfungen bestanden');await b.close()})().catch(e=>{console.log('FEHLER',e.message);process.exit(1)});
